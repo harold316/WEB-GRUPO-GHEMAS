@@ -106,6 +106,17 @@ export const informes: RecursoArchivo[] = [
     disponible: true,
   },
   {
+    id: "planilla-infusion-hierro-sacarato",
+    nombre: "Planilla de infusión de hierro sacarato",
+    descripcion:
+      "Planilla de apoyo para profesionales. Verificar la indicación y la pauta individual antes de utilizarla.",
+    tipo: "PDF",
+    audiencia: "profesionales",
+    categoria: "Formularios profesionales",
+    href: "/downloads/profesionales/planilla-infusion-hierro-sacarato-ghemas.pdf",
+    disponible: true,
+  },
+  {
     id: "guia-alimentacion-anticoagulados",
     nombre: "Guía de alimentación para personas anticoaguladas",
     descripcion:
