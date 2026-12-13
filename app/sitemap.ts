@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/patologias",
     "/profesionales",
     "/estudios",
+    "/consultorio-virtual",
     "/informes",
     "/blog",
     "/agenda",

@@ -25,6 +25,13 @@
 .DS_Store
 *.pem
 
+# heavy local media / logs
+*.blend
+*.blend1
+*.log
+*.stderr.log
+*.stdout.log
+
 # debug
 npm-debug.log*
 yarn-debug.log*

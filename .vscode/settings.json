@@ -1,0 +1,33 @@
+{
+  "assistant.model": "qwen2.5-coder:1.5b",
+  "assistant.agentMode": "agent",
+  "ollama.endpoint": "http://127.0.0.1:11434",
+  "files.exclude": {
+    "**/.next": true,
+    "**/node_modules": true,
+    "**/*.blend": true,
+    "**/*.blend1": true,
+    "**/*.log": true,
+    "**/*.stderr.log": true,
+    "**/*.stdout.log": true
+  },
+  "search.exclude": {
+    "**/.next": true,
+    "**/node_modules": true,
+    "**/*.blend": true,
+    "**/*.blend1": true,
+    "**/*.log": true
+  },
+  "files.watcherExclude": {
+    "**/.next/**": true,
+    "**/node_modules/**": true,
+    "**/*.blend": true,
+    "**/*.blend1": true,
+    "**/*.log": true
+  },
+  "typescript.tsserver.maxTsServerMemory": 4096,
+  "eslint.workingDirectories": [
+    { "directory": ".", "changeProcessCWD": true }
+  ],
+  "ollamaCode.permissionMode": "default"
+}

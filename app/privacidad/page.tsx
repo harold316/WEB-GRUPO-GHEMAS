@@ -15,9 +15,15 @@ export default function PrivacidadPage() {
       <Section>
         <div className="mx-auto max-w-3xl space-y-4 leading-relaxed text-ink-muted">
           <p>
-            Este sitio no solicita ni almacena información clínica sensible de
-            pacientes. Los turnos se coordinan por WhatsApp u otros canales
-            institucionales, fuera de este frontend público.
+            El acceso al consultorio virtual procesa el correo y la contraseña
+            de la cuenta mediante Firebase Authentication. La sesión iniciada se
+            conserva en una cookie protegida del navegador por hasta cinco días.
+            Esta maqueta no guarda citas ni información clínica.
+          </p>
+          <p>
+            Las videollamadas de prueba utilizan Jitsi público, un servicio
+            externo. No compartas nombres reales, diagnósticos, estudios ni otra
+            información personal o clínica en esas salas.
           </p>
           <p>
             No se publican resultados médicos individuales. Cualquier

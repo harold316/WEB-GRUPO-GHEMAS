@@ -42,6 +42,21 @@ export default function HomePage() {
         <AttentionCards />
       </Section>
 
+      <Section>
+        <div className="rounded-4xl border border-line bg-surface p-8 shadow-card sm:p-10">
+          <SectionHeading
+            eyebrow="Atención a distancia"
+            title="Consultorio virtual"
+            description="Solicitá una consulta hematológica virtual desde donde estés. Coordinamos el turno y te confirmamos por WhatsApp la modalidad y los pasos para conectarte."
+          />
+          <div className="mt-6">
+            <Button href="/consultorio-virtual">
+              Conocer el consultorio virtual
+            </Button>
+          </div>
+        </div>
+      </Section>
+
       <Section className="relative overflow-hidden bg-[#eef7f4] dark:bg-surface-muted">
         <ScienceBackdrop />
         <div className="relative">

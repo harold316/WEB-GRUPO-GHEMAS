@@ -1,5 +1,28 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Consultar Ollama con Python
+
+El ejemplo `ollama_chat.py` envia un mensaje a un modelo instalado localmente mediante la API HTTP de Ollama. No requiere instalar el paquete `llama` ni dependencias de Python.
+
+Con Ollama iniciado, ejecuta:
+
+```powershell
+python ollama_chat.py
+```
+
+El mensaje predeterminado es `Hola` y el modelo predeterminado es `llama3.1:8b`. Puedes pasar un mensaje, elegir otro modelo instalado o configurar el host:
+
+
+
+
+
+
+```powershell
+python ollama_chat.py "Resume que hace este proyecto" --model qwen2.5-coder:latest
+$env:OLLAMA_HOST = "http://127.0.0.1:11434"
+$env:OLLAMA_MODEL = "llama3.1:8b"
+```
+
 ## Getting Started
 
 First, run the development server:
