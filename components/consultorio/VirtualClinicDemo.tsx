@@ -827,7 +827,7 @@ function MediaDeviceCheck() {
       const errorName = error instanceof DOMException ? error.name : "";
       const messages: Record<string, string> = {
         NotAllowedError:
-          "No se otorgó permiso. Habilitá cámara y micrófono en el navegador para probarlos.",
+          "Chrome bloqueó el permiso. Abrí el icono a la izquierda de la dirección, entrá en Configuración del sitio y poné Cámara y Micrófono en Permitir. Después recargá la página y volvé a probar. El permiso es independiente para localhost y para el dominio publicado.",
         NotFoundError:
           "No se encontró una cámara o un micrófono disponible en este dispositivo.",
         NotReadableError:
