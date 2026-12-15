@@ -49,6 +49,14 @@ habilitarlo:
    Guardá el `project_id`, `client_email` y `private_key` en las variables
    `FIREBASE_ADMIN_*` de `.env.local`. No publiques ni compartas esta clave.
 5. Reiniciá el servidor de desarrollo después de editar `.env.local`.
+6. Para producción, agregá en Vercel → **Settings → Environment Variables** las
+   variables `NEXT_PUBLIC_FIREBASE_API_KEY`,
+   `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` y
+   `NEXT_PUBLIC_FIREBASE_APP_ID`, además de
+   `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` y
+   `FIREBASE_ADMIN_PRIVATE_KEY`. Asignalas al entorno **Production** (y a
+   **Preview** si corresponde) y redeplegá después de guardarlas. La clave
+   privada de Admin no debe llevar el prefijo `NEXT_PUBLIC_` ni compartirse.
 
 El formulario de acceso se muestra aunque falte configuración, pero permanece
 deshabilitado hasta completar las variables públicas de Firebase y las

@@ -291,22 +291,33 @@ export function ClinicAuthForm({
           role="status"
           className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
         >
-          <p>
-            El formulario está visible, pero todavía no está habilitado. Faltan
-            estas variables en <code className="font-semibold">.env.local</code>:
-          </p>
-          <ul className="mt-2 list-inside list-disc space-y-1">
-            {displayedMissingVariables.map((name) => (
-              <li key={name}>
-                <code className="font-semibold">{name}</code>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3">
-            Copiá sus nombres desde <code>.env.example</code>, completalos con
-            la configuración de Firebase y reiniciá el servidor. No compartas
-            la clave privada de Firebase Admin.
-          </p>
+          {process.env.NODE_ENV === "production" ? (
+            <p>
+              El acceso al consultorio virtual aún no está habilitado. El equipo
+              administrador debe configurar Firebase en las variables de
+              entorno de Vercel y volver a desplegar el sitio.
+            </p>
+          ) : (
+            <>
+              <p>
+                El formulario está visible, pero todavía no está habilitado.
+                Faltan estas variables en{" "}
+                <code className="font-semibold">.env.local</code>:
+              </p>
+              <ul className="mt-2 list-inside list-disc space-y-1">
+                {displayedMissingVariables.map((name) => (
+                  <li key={name}>
+                    <code className="font-semibold">{name}</code>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3">
+                Copiá sus nombres desde <code>.env.example</code>, completalos
+                con la configuración de Firebase y reiniciá el servidor. No
+                compartas la clave privada de Firebase Admin.
+              </p>
+            </>
+          )}
         </div>
       ) : null}
 
