@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test tests/media-device-error.test.mjs",
     "firebase:admin": "node --env-file=.env.local scripts/assign-clinic-admin.mjs",
     "firebase:doctor": "node --env-file=.env.local scripts/assign-clinic-doctor.mjs"
   },

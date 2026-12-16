@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { getMediaDeviceErrorMessage } from "@/lib/consultorio/media-device-error.mjs";
 import {
   CalendarDays,
   CalendarPlus,
@@ -1084,7 +1085,7 @@ function MediaDeviceCheck() {
 
     if (window.isSecureContext === false) {
       setErrorMessage(
-        "La comprobación requiere HTTPS. Abrí la página publicada en https://grupoghemas.com/consultorio-virtual.",
+        `La comprobación requiere una conexión segura. Abrí este sitio con HTTPS (${window.location.host}) o usá localhost durante el desarrollo.`,
       );
       setStatus("error");
       return;
@@ -1116,21 +1117,11 @@ function MediaDeviceCheck() {
         return;
       }
 
-      const errorName = error instanceof DOMException ? error.name : "";
-      const messages: Record<string, string> = {
-        NotAllowedError:
-          "Permiso denegado por Chrome. Hacé clic en el icono de candado junto a la dirección, seleccioná «Configuración del sitio» y cambiá Cámara y Micrófono a Permitir. Cerrá otras aplicaciones que estén usando esos dispositivos, recargá esta página y volvé a probar.",
-        NotFoundError:
-          "No se encontró una cámara o un micrófono disponible en este dispositivo.",
-        NotReadableError:
-          "No se pudo usar un dispositivo. Puede estar ocupado por otra aplicación.",
-        SecurityError:
-          "El navegador bloqueó el acceso. Esta función requiere HTTPS o localhost.",
-      };
-
       setErrorMessage(
-        messages[errorName] ??
-          "No se pudo comprobar la cámara y el micrófono. Revisá los permisos del navegador e intentá nuevamente.",
+        getMediaDeviceErrorMessage(
+          error instanceof DOMException ? error.name : "",
+          window.location.host,
+        ),
       );
       setStatus("error");
     }

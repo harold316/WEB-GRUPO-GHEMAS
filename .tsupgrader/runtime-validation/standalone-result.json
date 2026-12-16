@@ -1,0 +1,172 @@
+{
+  "planHash": "e3951be12cec1dd175a9c2711480929987413674b06eb758a23343330e3d8167",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-16T12:27:32.2594350Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will error in a future major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\nnpm notice run grupo-ghemas@0.1.0 lint\r\nnpm notice run eslint\r\n",
+        "durationMs": 16092
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will error in a future major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\nnpm notice run grupo-ghemas@0.1.0 test\r\nnpm notice run node --test tests/media-device-error.test.mjs\r\n\u2714 permission guidance names the exact site origin (2.4947ms)\r\n\u2714 device-in-use errors are distinguished from permission denials (0.2466ms)\r\n\u2714 unknown errors keep an actionable fallback (0.1643ms)\r\n\u2139 tests 3\r\n\u2139 suites 0\r\n\u2139 pass 3\r\n\u2139 fail 0\r\n\u2139 cancelled 0\r\n\u2139 skipped 0\r\n\u2139 todo 0\r\n\u2139 duration_ms 185.7917\r\n",
+        "durationMs": 1475,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will error in a future major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\nnpm notice run grupo-ghemas@0.1.0 build\r\nnpm notice run next build\r\n\u25B2 Next.js 16.3.4 (Turbopack)\r\n- Environments: .env.local\r\n\u2713 Running next.config.ts took 42ms\r\n\r\n  Creating an optimized production build ...\r\n\u2713 Compiled successfully in 5.7s\r\n  Running TypeScript ...\r\n  Finished TypeScript in 5.6s ...\r\n  Collecting page data using 3 workers ...\r\n  Generating static pages using 3 workers (0/55) ...\r\n  Generating static pages using 3 workers (13/55) \r\n  Generating static pages using 3 workers (27/55) \r\n  Generating static pages using 3 workers (41/55) \r\n\u2713 Generating static pages using 3 workers (55/55) in 1846ms\r\n  Finalizing page optimization ...\r\n\r\nRoute (app)\r\n\u250C \u25CB /\r\n\u251C \u25CB /_not-found\r\n\u251C \u25CB /agenda\r\n\u251C \u0192 /api/admin/clinic-users\r\n\u251C \u0192 /api/auth/doctor-applications\r\n\u251C \u0192 /api/auth/session\r\n\u251C \u0192 /api/clinic/appointments\r\n\u251C \u0192 /api/visitas\r\n\u251C \u25CB /blog\r\n\u251C   /blog/[slug]\r\n\u2502 \u251C \u25CF /blog/que-significa-tener-anemia\r\n\u2502 \u251C \u25CF /blog/cuando-preocuparse-por-las-plaquetas-bajas\r\n\u2502 \u251C \u25CF /blog/que-significa-tener-los-globulos-blancos-elevados\r\n\u2502 \u2514 \u25CF [\u002B3 more paths]\r\n\u251C \u0192 /consultorio-virtual\r\n\u251C \u25CB /contacto\r\n\u251C \u25CB /estudios\r\n\u251C   /estudios/[slug]\r\n\u2502 \u251C \u25CF /estudios/estudios-de-hemostasia-y-coagulacion\r\n\u2502 \u251C \u25CF /estudios/frotis-de-sangre-periferica\r\n\u2502 \u251C \u25CF /estudios/puncion-aspirado-de-medula-osea\r\n\u2502 \u2514 \u25CF /estudios/biopsia-de-medula-osea\r\n\u251C \u25CB /icon.svg\r\n\u251C \u25CB /informes\r\n\u251C \u25CB /patologias\r\n\u251C   /patologias/[slug]\r\n\u2502 \u251C \u25CF /patologias/anemia\r\n\u2502 \u251C \u25CF /patologias/anemia-dietas-veganas\r\n\u2502 \u251C \u25CF /patologias/anemia-ferropenica\r\n\u2502 \u2514 \u25CF [\u002B16 more paths]\r\n\u251C \u25CB /privacidad\r\n\u251C \u25CB /profesionales\r\n\u251C   /profesionales/[slug]\r\n\u2502 \u251C \u25CF /profesionales/daniel-quispe-mamani\r\n\u2502 \u251C \u25CF /profesionales/palmenia-morales-escobar\r\n\u2502 \u251C \u25CF /profesionales/jhenny-perez-magne\r\n\u2502 \u2514 \u25CF /profesionales/profesional-4\r\n\u251C \u25CB /robots.txt\r\n\u251C \u25CB /sitemap.xml\r\n\u2514 \u25CB /terminos\r\n\r\n\r\n\u25CB  (Static)   prerendered as static content\r\n\u25CF  (SSG)      prerendered as static HTML (uses generateStaticParams)\r\n\u0192  (Dynamic)  server-rendered on demand\r\n\r\n",
+        "durationMs": 23683
+      },
+      {
+        "name": "consultorio-page-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022es-AR\u0022 class=\u0022h-full antialiased\u0022\u003E\u003Chead\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022image\u0022 imageSrcSet=\u0022/_next/image?url=%2Fimages%2Flogo-ghemas.jpg\u0026amp;w=128\u0026amp;q=75 1x, /_next/image?url=%2Fimages%2Flogo-ghemas.jpg\u0026amp;w=256\u0026amp;q=75 2x\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/chunks/app_globals_0yg4wg8.css\u0022 data-precedence=\u0022next_static/chunks/app_globals_0yg4wg8.css\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022script\u0022 fetchPriority=\u0022low\u0022 href=\u0022/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1di75ot._.js\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jm.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-dom_096_9a-._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-6._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_1amofcm._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_client_0_90u2t._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_1e8vcs8._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqw._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_1anvha4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/turbopack-_08bm286._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_11ts_el._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_11idh0_._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_1pwmmrr._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40jitsi_react-sdk_lib_index_15o_dxp.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_07mb914._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_1q4p5qb._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Clink rel=\u0022preload\u0022 href=\u0022https://www.googletagmanager.com/gtag/js?id=G-RQNP81530G\u0022 as=\u0022script\u0022/\u003E\u003Ctitle\u003EConsultorio virtual | Ghemas\u003C/title\u003E\u003Cmeta name=\u0022description\u0022 content=\u0022Acceso al consultorio virtual de Grupo GHEMAS para pacientes y profesionales.\u0022/\u003E\u003Cmeta name=\u0022robots\u0022 content=\u0022index, follow\u0022/\u003E\u003Clink rel=\u0022canonical\u0022 href=\u0022http://localhost:3000/consultorio-virtual\u0022/\u003E\u003Cmeta property=\u0022og:title\u0022 content=\u0022Consultorio virtual | Ghemas\u0022/\u003E\u003Cmeta property=\u0022og:description\u0022 content=\u0022Acceso al consultorio virtual de Grupo GHEMAS para pacientes y profesionales.\u0022/\u003E\u003Cmeta property=\u0022og:url\u0022 content=\u0022http://localhost:3000/consultorio-virtual\u0022/\u003E\u003Cmeta property=\u0022og:site_name\u0022 content=\u0022Ghemas\u0022/\u003E\u003Cmeta property=\u0022og:locale\u0022 content=\u0022es_AR\u0022/\u003E\u003Cmeta property=\u0022og:type\u0022 content=\u0022website\u0022/\u003E\u003Cmeta name=\u0022twitter:card\u0022 content=\u0022summary_large_image\u0022/\u003E\u003Cmeta name=\u0022twitter:title\u0022 content=\u0022Consultorio virtual | Ghemas\u0022/\u003E\u003Cmeta name=\u0022twitter:description\u0022 content=\u0022Acceso al consultorio virtual de Grupo GHEMAS para pacientes y profesionales.\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico?favicon.2vob68tjqpejf.ico\u0022 sizes=\u0022256x256\u0022 type=\u0022image/x-icon\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/icon.svg?icon.1-s3adg-x_59-.svg\u0022 sizes=\u0022any\u0022 type=\u0022image/svg\u002Bxml\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js\u0022 noModule=\u0022\u0022\u003E\u003C/script\u003E\u003C/head\u003E\u003Cbody class=\u0022relative isolate flex min-h-full flex-col bg-background font-sans text-ink\u0022\u003E\u003Cdiv hidden=\u0022\u0022\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003C/div\u003E\u003Cdiv aria-hidden=\u0022true\u0022 class=\u0022pointer-events-none fixed inset-0 -z-10 overflow-hidden\u0022\u003E\u003Cdiv class=\u0022absolute inset-[-30%] opacity-[0.07] dark:opacity-[0.14]\u0022 style=\u0022background-image:url(/images/marca-agua-ghemas.jpg);background-repeat:repeat;background-size:240px;transform:rotate(-16deg)\u0022\u003E\u003C/div\u003E\u003C/div\u003E\u003Cscript id=\u0022ghemas-theme\u0022 type=\u0022text/javascript\u0022\u003E(function(){try{var k=\u0027ghemas-theme\u0027;var s=localStorage.getItem(k);var d=s===\u0027dark\u0027||(s!==\u0027light\u0027\u0026\u0026window.matchMedia(\u0027(prefers-color-scheme: dark)\u0027).matches);document.documentElement.classList.toggle(\u0027dark\u0027,d);document.documentElement.style.colorScheme=d?\u0027dark\u0027:\u0027light\u0027;}catch(e){}})();\u003C/script\u003E\u003Cscript type=\u0022applic\n\u2026[truncated]",
+        "durationMs": 16641
+      }
+    ],
+    "executions": [
+      {
+        "source": "lint",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "D:\\WEB GRUPO GHEMAS",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.19.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "12.0.2",
+        "cleanup": {
+          "RootProcessId": 20740,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\WEB GRUPO GHEMAS",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.19.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "12.0.2",
+        "cleanup": {
+          "RootProcessId": 3304,
+          "Completed": true,
+          "ProcessesObserved": 8,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "D:\\WEB GRUPO GHEMAS",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.19.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "12.0.2",
+        "cleanup": {
+          "RootProcessId": 5456,
+          "Completed": true,
+          "ProcessesObserved": 21,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "consultorio-page-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--port",
+          "3131"
+        ],
+        "cwd": "D:\\WEB GRUPO GHEMAS",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.19.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "12.0.2",
+        "cleanup": {
+          "RootProcessId": 16616,
+          "Completed": true,
+          "ProcessesObserved": 13,
+          "ProcessesTerminated": 7,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}
