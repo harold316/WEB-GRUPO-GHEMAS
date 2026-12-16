@@ -798,6 +798,14 @@ function MediaDeviceCheck() {
     setErrorMessage("");
     setStatus("checking");
 
+    if (window.isSecureContext === false) {
+      setErrorMessage(
+        "La comprobación requiere HTTPS. Abrí la página publicada en https://grupoghemas.com/consultorio-virtual.",
+      );
+      setStatus("error");
+      return;
+    }
+
     if (!navigator.mediaDevices?.getUserMedia) {
       setErrorMessage(
         "Este navegador no permite comprobar dispositivos. Usá un navegador compatible y una conexión segura (HTTPS).",
@@ -827,7 +835,7 @@ function MediaDeviceCheck() {
       const errorName = error instanceof DOMException ? error.name : "";
       const messages: Record<string, string> = {
         NotAllowedError:
-          "Chrome bloqueó el permiso. Abrí el icono a la izquierda de la dirección, entrá en Configuración del sitio y poné Cámara y Micrófono en Permitir. Después recargá la página y volvé a probar. El permiso es independiente para localhost y para el dominio publicado.",
+          "Permiso denegado por Chrome. Hacé clic en el icono de candado junto a la dirección, seleccioná «Configuración del sitio» y cambiá Cámara y Micrófono a Permitir. Cerrá otras aplicaciones que estén usando esos dispositivos, recargá esta página y volvé a probar.",
         NotFoundError:
           "No se encontró una cámara o un micrófono disponible en este dispositivo.",
         NotReadableError:
@@ -1015,6 +1023,15 @@ function JitsiCall({
       getIFrameRef={(parentNode) => {
         parentNode.style.height = "min(70vh, 48rem)";
         parentNode.style.width = "100%";
+
+        window.requestAnimationFrame(() => {
+          const iframe = parentNode.querySelector("iframe");
+          if (iframe) {
+            iframe.allow =
+              "camera *; microphone *; fullscreen *; display-capture *";
+            iframe.allowFullscreen = true;
+          }
+        });
       }}
     />
   );
