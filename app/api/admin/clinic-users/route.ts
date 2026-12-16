@@ -90,6 +90,10 @@ export async function GET(request: Request) {
           typeof application.licenseNumber === "string"
             ? application.licenseNumber
             : "",
+        photoDataUrl:
+          typeof application.photoDataUrl === "string"
+            ? application.photoDataUrl
+            : "",
         createdAt:
           application.createdAt instanceof Timestamp
             ? application.createdAt.toDate().toISOString()

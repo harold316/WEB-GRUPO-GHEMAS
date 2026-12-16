@@ -23,6 +23,7 @@ type DoctorApplication = {
   emailVerified: boolean;
   fullName: string;
   licenseNumber: string;
+  photoDataUrl?: string;
   createdAt: string | null;
 };
 
@@ -230,9 +231,18 @@ export function ClinicAdminDashboard({ email }: { email: string }) {
                   className="rounded-2xl border border-line bg-surface p-4"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint text-brand">
-                      <UserRound className="h-5 w-5" aria-hidden="true" />
-                    </span>
+                    {application.photoDataUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- data URL preview from Firestore
+                      <img
+                        src={application.photoDataUrl}
+                        alt={`Foto de ${application.fullName || "profesional"}`}
+                        className="h-14 w-14 shrink-0 rounded-xl border border-line object-cover"
+                      />
+                    ) : (
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint text-brand">
+                        <UserRound className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1">
                       <h3 className="font-semibold text-ink">{application.fullName}</h3>
                       <p className="mt-1 break-all text-sm text-ink-muted">

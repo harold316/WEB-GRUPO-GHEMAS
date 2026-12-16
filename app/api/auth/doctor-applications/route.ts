@@ -43,6 +43,10 @@ export async function POST(request: Request) {
     "licenseNumber" in body && typeof body.licenseNumber === "string"
       ? body.licenseNumber.trim()
       : "";
+  const photoDataUrl =
+    "photoDataUrl" in body && typeof body.photoDataUrl === "string"
+      ? body.photoDataUrl
+      : "";
   if (typeof idToken !== "string" || idToken.length === 0 || idToken.length > 10_000) {
     return jsonError("La credencial no es válida.", 400);
   }
@@ -51,6 +55,13 @@ export async function POST(request: Request) {
   }
   if (licenseNumber.length < 2 || licenseNumber.length > 80) {
     return jsonError("Ingresá una matrícula profesional válida.", 400);
+  }
+  if (
+    photoDataUrl &&
+    (!/^data:image\/(png|jpe?g|webp);base64,/.test(photoDataUrl) ||
+      photoDataUrl.length > 350_000)
+  ) {
+    return jsonError("La foto del profesional no es v?lida o es demasiado grande.", 400);
   }
 
   const auth = getFirebaseAdminAuth();
@@ -113,6 +124,7 @@ export async function POST(request: Request) {
       email: decodedToken.email,
       fullName,
       licenseNumber,
+      photoDataUrl: photoDataUrl || null,
       status: "pending",
       createdAt: FieldValue.serverTimestamp(),
       reviewedAt: null,

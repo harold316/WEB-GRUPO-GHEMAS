@@ -43,10 +43,35 @@ async function getApiErrorMessage(response: Response, fallback: string) {
   return `${fallback} (HTTP ${response.status}).`;
 }
 
+async function readPhotoAsDataUrl(file: File) {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("La foto debe ser JPG, PNG o WebP.");
+  }
+  if (file.size > 250_000) {
+    throw new Error("La foto es demasiado grande. Usá una imagen de hasta 250 KB.");
+  }
+
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+        return;
+      }
+      reject(new Error("No se pudo leer la foto del profesional."));
+    };
+    reader.onerror = () =>
+      reject(new Error("No se pudo leer la foto del profesional."));
+    reader.readAsDataURL(file);
+  });
+}
+
 async function submitDoctorApplication(
   user: User,
   fullName: string,
   licenseNumber: string,
+  photoDataUrl: string,
 ) {
   const response = await fetch("/api/auth/doctor-applications", {
     method: "POST",
@@ -55,6 +80,7 @@ async function submitDoctorApplication(
       idToken: await getIdToken(user, true),
       fullName,
       licenseNumber,
+      photoDataUrl,
     }),
   });
   if (!response.ok) {
@@ -114,6 +140,7 @@ export function ClinicAuthForm({
   const [retryDoctorApplication, setRetryDoctorApplication] = useState<{
     fullName: string;
     licenseNumber: string;
+    photoDataUrl: string;
   } | null>(null);
   const authConfigured = configured && isFirebaseClientConfigured();
   const displayedMissingVariables =
@@ -142,6 +169,8 @@ export function ClinicAuthForm({
       .trim()
       .replace(/\s+/g, " ");
     const licenseNumber = String(formData.get("licenseNumber") ?? "").trim();
+    const photoFile = formData.get("photo");
+    let photoDataUrl = "";
     if (
       mode === "register" &&
       registrationRole === "doctor" &&
@@ -154,6 +183,18 @@ export function ClinicAuthForm({
         "Ingresá un nombre completo y una matrícula profesional válidos.",
       );
       return;
+    }
+    if (mode === "register" && registrationRole === "doctor") {
+      if (!(photoFile instanceof File) || photoFile.size === 0) {
+        setErrorMessage("Agregá una foto del profesional para enviar la solicitud.");
+        return;
+      }
+      try {
+        photoDataUrl = await readPhotoAsDataUrl(photoFile);
+      } catch (error) {
+        setErrorMessage(getSubmitErrorMessage(error));
+        return;
+      }
     }
 
     setBusy(true);
@@ -175,6 +216,7 @@ export function ClinicAuthForm({
               credential.user,
               fullName,
               licenseNumber,
+              photoDataUrl,
             );
             await sendEmailVerification(credential.user);
             await signOut(auth);
@@ -183,7 +225,7 @@ export function ClinicAuthForm({
               "Solicitud médica enviada. Verificá tu correo; el administrador revisará tus datos antes de habilitar el acceso.",
             );
           } catch (error) {
-            setRetryDoctorApplication({ fullName, licenseNumber });
+            setRetryDoctorApplication({ fullName, licenseNumber, photoDataUrl });
             setErrorMessage(
               `La cuenta se creó, pero no se completó el envío de la solicitud. Podés reintentarlo. ${getSubmitErrorMessage(error)}`,
             );
@@ -251,6 +293,7 @@ export function ClinicAuthForm({
         user,
         profile.fullName,
         profile.licenseNumber,
+        profile.photoDataUrl,
       );
       await sendEmailVerification(user);
       await signOut(auth);
@@ -382,6 +425,24 @@ export function ClinicAuthForm({
               disabled={!authConfigured || busy}
               className="min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-60"
             />
+            <label
+              className="block text-sm font-medium text-ink"
+              htmlFor="clinic-doctor-photo"
+            >
+              Foto del profesional{" "}
+              <span className="font-normal text-ink-muted">(opcional)</span>
+            </label>
+            <input
+              id="clinic-doctor-photo"
+              name="photo"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={!authConfigured || busy}
+              className="block min-h-12 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink file:mr-3 file:rounded-lg file:border-0 file:bg-mint file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand disabled:cursor-not-allowed disabled:opacity-60"
+            />
+            <p className="-mt-2 text-xs leading-relaxed text-ink-muted">
+              JPG, PNG o WebP. M?ximo 250 KB.
+            </p>
           </>
         ) : null}
         <label className="block text-sm font-medium text-ink" htmlFor="clinic-email">
