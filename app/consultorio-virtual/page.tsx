@@ -40,17 +40,17 @@ const steps = [
   {
     icon: MessageCircle,
     title: "Solicitá tu turno",
-    text: "Escribinos por WhatsApp y contanos que preferís una consulta virtual.",
+    text: "Elegí la fecha y el horario que preferís desde tu espacio de paciente.",
   },
   {
     icon: CalendarDays,
-    title: "Coordinamos la consulta",
-    text: "Te confirmamos disponibilidad, modalidad y cómo prepararte para el encuentro.",
+    title: "El médico revisa la solicitud",
+    text: "La solicitud aparece en la agenda médica para que el profesional la acepte o la rechace.",
   },
   {
     icon: Video,
-    title: "Conectate el día acordado",
-    text: "Recibirás las instrucciones para realizar la consulta a distancia.",
+    title: "Consultá el estado",
+    text: "Podés volver a tu agenda para ver si el médico aceptó o rechazó el turno.",
   },
 ];
 
@@ -75,7 +75,7 @@ export default async function ConsultorioVirtualPage() {
           title={clinicUser ? "Tu espacio virtual" : "Acceso para pacientes y médicos"}
           description={
             clinicUser
-              ? "Tu identidad y rol se verificaron con Firebase. Las citas y los perfiles aún son datos de demostración."
+              ? "Tu identidad y rol se verificaron con Firebase. Desde aquí podés solicitar turnos y consultar su estado."
               : "Iniciá sesión con correo y contraseña. Los pacientes pueden crear una cuenta; el acceso médico lo habilita un administrador."
           }
         />
@@ -99,7 +99,7 @@ export default async function ConsultorioVirtualPage() {
         <SectionHeading
           eyebrow="¿Cómo funciona?"
           title="Tres pasos para coordinar tu consulta"
-          description="La modalidad y el horario se confirman con el equipo al solicitar el turno."
+          description="El médico revisa tu preferencia y la confirma o rechaza desde su agenda."
         />
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {steps.map(({ icon: Icon, title, text }, index) => (

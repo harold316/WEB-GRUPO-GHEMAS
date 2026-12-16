@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   CalendarPlus,
+  Check,
   Clock3,
   FileText,
   History,
@@ -14,14 +15,13 @@ import {
   MessageCircle,
   ShieldCheck,
   Stethoscope,
-  UserRound,
   UsersRound,
   Video,
   VideoOff,
   Wifi,
+  X,
   type LucideIcon,
 } from "lucide-react";
-import { getWhatsAppUrl } from "@/lib/whatsapp";
 
 const JitsiMeeting = dynamic(
   () => import("@jitsi/react-sdk").then((module) => module.JitsiMeeting),
@@ -38,10 +38,19 @@ const JitsiMeeting = dynamic(
 type Role = "patient" | "doctor";
 type DashboardTab = "agenda" | "appointments" | "history";
 type RoomStage = "waiting" | "call" | null;
+type AppointmentStatus = "pending" | "accepted" | "rejected";
+type ClinicAppointment = {
+  id: string;
+  patientEmail: string;
+  preferredDate: string;
+  preferredTime: string;
+  consultationType: string;
+  status: AppointmentStatus;
+};
 
 const demoAppointment = {
-  date: "Sábado 12 de diciembre de 2026",
-  time: "10:30",
+  date: "Sala de prueba · sin turno asignado",
+  time: "Sin horario asignado",
   professional: "Profesional de ejemplo",
   patient: "Paciente de demostración",
 };
@@ -49,7 +58,7 @@ const demoAppointment = {
 const navigation = {
   patient: [
     { id: "agenda", label: "Mi agenda", icon: CalendarDays },
-    { id: "appointments", label: "Próximas citas", icon: Clock3 },
+    { id: "appointments", label: "Mis turnos", icon: Clock3 },
     { id: "history", label: "Historial", icon: History },
   ],
   doctor: [
@@ -70,6 +79,15 @@ function createRoomName() {
   return `ghemas-consulta-${window.crypto.randomUUID()}`;
 }
 
+function getApiError(body: unknown, fallback: string) {
+  return typeof body === "object" &&
+    body !== null &&
+    "error" in body &&
+    typeof body.error === "string"
+    ? body.error
+    : fallback;
+}
+
 export function VirtualClinicDemo({
   role,
   email,
@@ -83,6 +101,9 @@ export function VirtualClinicDemo({
   const [roomName, setRoomName] = useState<string | null>(null);
   const [roomError, setRoomError] = useState("");
   const [requestSent, setRequestSent] = useState(false);
+  const [requestError, setRequestError] = useState("");
+  const [requestBusy, setRequestBusy] = useState(false);
+  const [requestRevision, setRequestRevision] = useState(0);
   const [logoutError, setLogoutError] = useState("");
 
   async function logout() {
@@ -153,25 +174,41 @@ export function VirtualClinicDemo({
     setRoomName(null);
   }
 
-  function submitAppointmentRequest(event: FormEvent<HTMLFormElement>) {
+  async function submitAppointmentRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const date = String(formData.get("preferred-date") ?? "");
-    const type = String(formData.get("consultation-type") ?? "consulta");
-    const typeLabel =
-      {
-        primera: "primera consulta",
-        seguimiento: "consulta de seguimiento",
-        estudios: "revisión de estudios",
-      }[type] ?? "consulta";
-
-    const message = [
-      "Hola, quisiera solicitar un turno para el consultorio virtual de Hematología.",
-      `Preferencia: ${typeLabel}${date ? ` el ${date}` : ""}.`,
-    ].join(" ");
-
-    window.open(getWhatsAppUrl(message), "_blank", "noopener,noreferrer");
-    setRequestSent(true);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    setRequestError("");
+    setRequestSent(false);
+    setRequestBusy(true);
+    try {
+      const response = await fetch("/api/clinic/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          preferredDate: formData.get("preferred-date"),
+          preferredTime: formData.get("preferred-time"),
+          consultationType: formData.get("consultation-type"),
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          getApiError(result, "No se pudo enviar la solicitud de turno."),
+        );
+      }
+      form.reset();
+      setRequestSent(true);
+      setRequestRevision((revision) => revision + 1);
+    } catch (error) {
+      setRequestError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo enviar la solicitud de turno.",
+      );
+    } finally {
+      setRequestBusy(false);
+    }
   }
 
   return (
@@ -183,7 +220,7 @@ export function VirtualClinicDemo({
           </span>
           <div>
             <p className="font-semibold text-ink">Consultorio Virtual GHEMAS</p>
-            <p className="text-xs text-ink-muted">Acceso de videollamada y agenda de demostración</p>
+            <p className="text-xs text-ink-muted">Videollamadas y solicitudes de turnos</p>
           </div>
         </div>
 
@@ -246,7 +283,7 @@ export function VirtualClinicDemo({
               <p className="text-xs font-semibold">Datos de prueba</p>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-              Tu sesión está autenticada. Las citas y fichas que ves siguen siendo datos de demostración.
+              Tu sesión está autenticada. Los turnos se guardan para que el médico pueda revisarlos.
             </p>
           </div>
         </nav>
@@ -271,12 +308,16 @@ export function VirtualClinicDemo({
             <PatientDashboard
               tab={tab}
               requestSent={requestSent}
+              requestError={requestError}
+              requestBusy={requestBusy}
+              requestRevision={requestRevision}
               onJoin={openWaitingRoom}
               onSchedule={submitAppointmentRequest}
             />
           ) : (
             <DoctorDashboard
               tab={tab}
+              requestRevision={requestRevision}
               onJoin={openWaitingRoom}
             />
           )}
@@ -290,8 +331,8 @@ export function VirtualClinicDemo({
         <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
         <p>
           Tu acceso fue verificado por el servidor. La sala usa Jitsi público y
-          los perfiles, citas e historiales son datos de demostración: no
-          ingreses información clínica sensible.
+          los turnos solicitados se guardan para revisión del médico. No
+          ingreses información clínica sensible en este formulario.
         </p>
       </div>
     </div>
@@ -301,11 +342,17 @@ export function VirtualClinicDemo({
 function PatientDashboard({
   tab,
   requestSent,
+  requestError,
+  requestBusy,
+  requestRevision,
   onJoin,
   onSchedule,
 }: {
   tab: DashboardTab;
   requestSent: boolean;
+  requestError: string;
+  requestBusy: boolean;
+  requestRevision: number;
   onJoin: () => void;
   onSchedule: (event: FormEvent<HTMLFormElement>) => void;
 }) {
@@ -331,10 +378,10 @@ function PatientDashboard({
       <div>
         <DashboardHeading
           eyebrow="Espacio del paciente"
-          title="Próximas citas"
-          text="Ejemplo de cómo se mostraría una cita confirmada."
+          title="Mis solicitudes de turno"
+          text="Revisá el estado de tus solicitudes. El equipo médico confirmará la disponibilidad."
         />
-        <AppointmentCard role="patient" onJoin={onJoin} />
+        <AppointmentRequests role="patient" refreshKey={requestRevision} />
       </div>
     );
   }
@@ -344,15 +391,37 @@ function PatientDashboard({
       <DashboardHeading
         eyebrow="Espacio del paciente"
         title="Hola, paciente"
-        text="Desde aquí podrías coordinar consultas y acceder a tus citas virtuales."
+        text="Solicitá un turno y seguí desde aquí la respuesta del médico."
       />
       <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)]">
-        <AppointmentCard role="patient" onJoin={onJoin} />
-        <ScheduleForm requestSent={requestSent} onSubmit={onSchedule} />
+        <section className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
+          <h3 className="font-semibold text-ink">Videollamada de prueba</h3>
+          <p className="mt-2 text-sm text-ink-muted">
+            Esta sala es sólo para probar cámara y micrófono; no corresponde a un turno real.
+          </p>
+          <button
+            type="button"
+            onClick={onJoin}
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand px-4 py-3 text-sm font-semibold text-brand transition hover:bg-mint"
+          >
+            <Video className="h-4 w-4" aria-hidden="true" />
+            Abrir sala de prueba
+          </button>
+        </section>
+        <ScheduleForm
+          requestSent={requestSent}
+          requestError={requestError}
+          requestBusy={requestBusy}
+          onSubmit={onSchedule}
+        />
       </div>
+      <section className="mt-6">
+        <h3 className="font-semibold text-ink">Estado de tus solicitudes</h3>
+        <AppointmentRequests role="patient" refreshKey={requestRevision} />
+      </section>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Metric icon={CalendarDays} label="Citas de ejemplo" value="01" />
-        <Metric icon={History} label="Historial real" value="Sin registros" />
+        <Metric icon={CalendarDays} label="Turnos" value="Ver mis solicitudes" />
+        <Metric icon={History} label="Historial" value="Sin registros" />
         <Metric icon={Wifi} label="Conexión" value="No iniciada" />
       </div>
     </div>
@@ -361,9 +430,11 @@ function PatientDashboard({
 
 function DoctorDashboard({
   tab,
+  requestRevision,
   onJoin,
 }: {
   tab: DashboardTab;
+  requestRevision: number;
   onJoin: () => void;
 }) {
   if (tab === "history") {
@@ -388,15 +459,29 @@ function DoctorDashboard({
       <DashboardHeading
         eyebrow="Espacio profesional"
         title={tab === "appointments" ? "Panel de consulta" : "Agenda médica"}
-        text="Agenda de prueba y acceso a una ficha clínica completamente ficticia."
+        text="Revisá las solicitudes de turno y confirmá o rechazá cada una."
       />
-      <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.9fr)]">
-        <AppointmentCard role="doctor" onJoin={onJoin} />
+      <AppointmentRequests role="doctor" refreshKey={requestRevision} />
+      <div className="mt-6 grid gap-5 xl:grid-cols-2">
+        <section className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
+          <h3 className="font-semibold text-ink">Videollamada de prueba</h3>
+          <p className="mt-2 text-sm text-ink-muted">
+            Esta sala sirve para probar dispositivos y no está asociada a un turno confirmado.
+          </p>
+          <button
+            type="button"
+            onClick={onJoin}
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand px-4 py-3 text-sm font-semibold text-brand transition hover:bg-mint"
+          >
+            <Video className="h-4 w-4" aria-hidden="true" />
+            Abrir sala de prueba
+          </button>
+        </section>
         <DoctorPatientPanel />
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Metric icon={UsersRound} label="Pacientes reales" value="No conectados" />
-        <Metric icon={CalendarDays} label="Citas de ejemplo" value="01" />
+        <Metric icon={UsersRound} label="Pacientes" value="Solicitudes recibidas" />
+        <Metric icon={CalendarDays} label="Agenda" value="Turnos por confirmar" />
         <Metric icon={FileText} label="Notas guardadas" value="Ninguna" />
       </div>
     </div>
@@ -425,87 +510,273 @@ function DashboardHeading({
   );
 }
 
-function AppointmentCard({
+function AppointmentRequests({
   role,
-  onJoin,
+  refreshKey,
 }: {
   role: Role;
-  onJoin: () => void;
+  refreshKey: number;
 }) {
+  const [appointments, setAppointments] = useState<ClinicAppointment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [feedback, setFeedback] = useState("");
+
+  const fetchAppointments = useCallback(async () => {
+    const response = await fetch("/api/clinic/appointments", {
+      cache: "no-store",
+    });
+    const body: unknown = await response.json();
+    if (!response.ok) {
+      throw new Error(
+        getApiError(body, "No se pudieron cargar las solicitudes."),
+      );
+    }
+    if (
+      typeof body !== "object" ||
+      body === null ||
+      !("appointments" in body) ||
+      !Array.isArray(body.appointments)
+    ) {
+      throw new Error("La respuesta de turnos no tiene un formato válido.");
+    }
+    return body.appointments as ClinicAppointment[];
+  }, []);
+
+  const loadAppointments = useCallback(async () => {
+    setErrorMessage("");
+    try {
+      setAppointments(await fetchAppointments());
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "No se pudieron cargar las solicitudes.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchAppointments]);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void fetchAppointments()
+        .then((result) => {
+          if (active) {
+            setAppointments(result);
+            setErrorMessage("");
+          }
+        })
+        .catch((error: unknown) => {
+          if (active) {
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : "No se pudieron cargar las solicitudes.",
+            );
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+    refresh();
+    const intervalId = window.setInterval(refresh, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [fetchAppointments, refreshKey]);
+
+  async function resolveAppointment(
+    appointmentId: string,
+    decision: Extract<AppointmentStatus, "accepted" | "rejected">,
+  ) {
+    setBusyId(appointmentId);
+    setErrorMessage("");
+    setFeedback("");
+    try {
+      const response = await fetch("/api/clinic/appointments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: appointmentId, decision }),
+      });
+      const body: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          getApiError(body, "No se pudo actualizar la solicitud."),
+        );
+      }
+      setFeedback(
+        decision === "accepted"
+          ? "Turno aceptado. El paciente verá la confirmación en su agenda."
+          : "Solicitud rechazada. El paciente verá el estado actualizado.",
+      );
+      await loadAppointments();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "No se pudo actualizar la solicitud.",
+      );
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  const title = role === "doctor" ? "Solicitudes de turnos" : "Mis solicitudes";
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
-        <h3 className="flex items-center gap-2 font-semibold text-ink">
-          <CalendarDays className="h-5 w-5 text-brand" aria-hidden="true" />
-          Próxima cita de prueba
-        </h3>
-        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
-          Simulada
-        </span>
-      </div>
-      <div className="space-y-4 p-4 sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint text-brand">
-            {role === "doctor" ? (
-              <UserRound className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Stethoscope className="h-5 w-5" aria-hidden="true" />
-            )}
-          </span>
-          <div>
-            <p className="font-semibold text-ink">
-              {role === "doctor"
-                ? demoAppointment.patient
-                : demoAppointment.professional}
-            </p>
-            <p className="mt-1 text-sm text-ink-muted">
-              {role === "doctor"
-                ? "Consulta hematológica · datos ficticios"
-                : "Consulta hematológica · modalidad virtual"}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-3 rounded-xl bg-surface-muted p-4 sm:grid-cols-2">
-          <div className="flex items-center gap-2 text-sm text-ink">
-            <CalendarDays className="h-4 w-4 text-brand" aria-hidden="true" />
-            {demoAppointment.date}
-          </div>
-          <div className="flex items-center gap-2 text-sm text-ink">
-            <Clock3 className="h-4 w-4 text-brand" aria-hidden="true" />
-            {demoAppointment.time}
-          </div>
-        </div>
-
+    <section className="mt-5 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-semibold text-ink">{title}</h3>
         <button
           type="button"
-          onClick={onJoin}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          onClick={() => {
+            setLoading(true);
+            void loadAppointments();
+          }}
+          disabled={loading}
+          className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink-muted hover:border-brand hover:text-brand disabled:opacity-60"
         >
-          <Video className="h-4 w-4" aria-hidden="true" />
-          Abrir sala de espera (demo)
+          <CalendarDays className="h-4 w-4" aria-hidden="true" />
+          Actualizar
         </button>
       </div>
+      {errorMessage ? (
+        <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">
+          {errorMessage}
+        </p>
+      ) : null}
+      {feedback ? (
+        <p role="status" className="rounded-xl bg-mint p-3 text-sm text-brand-dark">
+          {feedback}
+        </p>
+      ) : null}
+      {loading && appointments.length === 0 ? (
+        <p className="rounded-xl bg-surface-muted p-4 text-sm text-ink-muted">
+          Cargando turnos…
+        </p>
+      ) : appointments.length === 0 ? (
+        <p className="rounded-xl bg-surface-muted p-4 text-sm text-ink-muted">
+          {role === "doctor"
+            ? "Todavía no hay solicitudes de turno."
+            : "Todavía no solicitaste ningún turno."}
+        </p>
+      ) : (
+        appointments.map((appointment) => (
+          <article
+            key={appointment.id}
+            className="rounded-2xl border border-line bg-surface p-4 shadow-card"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold text-ink">
+                  {role === "doctor" ? appointment.patientEmail : consultationTypeLabel(appointment.consultationType)}
+                </p>
+                {role === "doctor" ? (
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {consultationTypeLabel(appointment.consultationType)}
+                  </p>
+                ) : null}
+                <p className="mt-2 text-sm text-ink-muted">
+                  {formatAppointmentDate(appointment.preferredDate)} ·{" "}
+                  {appointment.preferredTime}
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  appointment.status === "accepted"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : appointment.status === "rejected"
+                      ? "bg-rose-100 text-rose-800"
+                      : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {appointmentStatusLabel(appointment.status)}
+              </span>
+            </div>
+            {role === "doctor" && appointment.status === "pending" ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busyId === appointment.id}
+                  onClick={() =>
+                    void resolveAppointment(appointment.id, "accepted")
+                  }
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+                >
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  Aceptar turno
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === appointment.id}
+                  onClick={() =>
+                    void resolveAppointment(appointment.id, "rejected")
+                  }
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Rechazar
+                </button>
+              </div>
+            ) : null}
+          </article>
+        ))
+      )}
     </section>
   );
 }
 
+function consultationTypeLabel(type: string) {
+  const labels: Record<string, string> = {
+    primera: "Primera consulta",
+    seguimiento: "Consulta de seguimiento",
+    estudios: "Revisión de estudios",
+  };
+  return labels[type] ?? "Consulta";
+}
+
+function appointmentStatusLabel(status: AppointmentStatus) {
+  const labels: Record<AppointmentStatus, string> = {
+    pending: "Pendiente",
+    accepted: "Aceptado",
+    rejected: "Rechazado",
+  };
+  return labels[status];
+}
+
+function formatAppointmentDate(date: string) {
+  const parsedDate = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(parsedDate.getTime())
+    ? date
+    : new Intl.DateTimeFormat("es-AR", {
+        dateStyle: "long",
+        timeZone: "UTC",
+      }).format(parsedDate);
+}
+
 function ScheduleForm({
   requestSent,
+  requestError,
+  requestBusy,
   onSubmit,
 }: {
   requestSent: boolean;
+  requestError: string;
+  requestBusy: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
     <section className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <h3 className="flex items-center gap-2 font-semibold text-ink">
         <CalendarPlus className="h-5 w-5 text-brand" aria-hidden="true" />
-        Agendar una consulta
+        Solicitar un turno
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-        Elegí tu preferencia y te llevamos a WhatsApp para coordinar el turno
-        con el equipo.
+        Elegí fecha y horario preferidos. La solicitud aparecerá en la agenda del médico para su aprobación.
       </p>
       <form className="mt-4 space-y-3" onSubmit={onSubmit}>
         <label className="block text-sm font-medium text-ink" htmlFor="demo-date">
@@ -515,7 +786,16 @@ function ScheduleForm({
           id="demo-date"
           name="preferred-date"
           type="date"
-          defaultValue="2026-12-12"
+          className="min-h-11 w-full rounded-xl border border-line px-3 text-sm"
+          required
+        />
+        <label className="block text-sm font-medium text-ink" htmlFor="demo-time">
+          Horario preferido
+        </label>
+        <input
+          id="demo-time"
+          name="preferred-time"
+          type="time"
           className="min-h-11 w-full rounded-xl border border-line px-3 text-sm"
           required
         />
@@ -534,21 +814,25 @@ function ScheduleForm({
         </select>
         <button
           type="submit"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand px-4 py-3 text-sm font-semibold text-brand transition hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          disabled={requestBusy}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand px-4 py-3 text-sm font-semibold text-brand transition hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-60"
         >
           <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-          Solicitar turno por WhatsApp
+          {requestBusy ? "Enviando solicitud…" : "Enviar solicitud"}
         </button>
       </form>
       {requestSent ? (
         <p role="status" className="mt-3 rounded-xl bg-mint p-3 text-sm text-brand-dark">
-          Abrimos WhatsApp con tu preferencia. El turno queda pendiente de
-          confirmación del equipo.
+          Solicitud enviada. El turno queda pendiente hasta que el médico la revise.
+        </p>
+      ) : null}
+      {requestError ? (
+        <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">
+          {requestError}
         </p>
       ) : (
         <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-          No se crea un turno automático ni se guarda información clínica en
-          este sitio.
+          No ingreses información clínica sensible. El médico confirmará o rechazará la solicitud.
         </p>
       )}
     </section>
@@ -633,7 +917,7 @@ function WaitingRoom({
               <Clock3 className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="font-semibold text-ink">Cita de demostración</h3>
+              <h3 className="font-semibold text-ink">Videollamada de prueba</h3>
               <p className="text-sm text-ink-muted">{demoAppointment.date}</p>
             </div>
           </div>

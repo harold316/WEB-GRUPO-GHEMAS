@@ -18,7 +18,13 @@ export default function PrivacidadPage() {
             El acceso al consultorio virtual procesa el correo y la contraseña
             de la cuenta mediante Firebase Authentication. La sesión iniciada se
             conserva en una cookie protegida del navegador por hasta cinco días.
-            Esta maqueta no guarda citas ni información clínica.
+          </p>
+          <p>
+            Al solicitar un turno, se guardan en Cloud Firestore el correo de la
+            cuenta, la fecha y el horario preferidos, el tipo de consulta y el
+            estado de la solicitud para que el equipo médico pueda revisarla.
+            No ingreses diagnósticos, estudios ni otra información clínica en
+            esta solicitud.
           </p>
           <p>
             Las videollamadas de prueba utilizan Jitsi público, un servicio
