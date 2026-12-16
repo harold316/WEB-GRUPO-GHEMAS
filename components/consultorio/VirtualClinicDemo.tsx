@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { getMediaDeviceErrorMessage } from "@/lib/consultorio/media-device-error.mjs";
 import {
@@ -40,6 +41,13 @@ type Role = "patient" | "doctor";
 type DashboardTab = "agenda" | "appointments" | "history";
 type RoomStage = "waiting" | "call" | null;
 type AppointmentStatus = "pending" | "accepted" | "rejected";
+type ClinicProfessional = {
+  id: string;
+  name: string;
+  specialty: string;
+  photo: string;
+  available: boolean;
+};
 type ClinicAppointment = {
   id: string;
   patientEmail: string;
@@ -92,9 +100,11 @@ function getApiError(body: unknown, fallback: string) {
 export function VirtualClinicDemo({
   role,
   email,
+  professionals,
 }: {
   role: Role;
   email: string;
+  professionals: ClinicProfessional[];
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<DashboardTab>("agenda");
@@ -105,6 +115,7 @@ export function VirtualClinicDemo({
   const [requestError, setRequestError] = useState("");
   const [requestBusy, setRequestBusy] = useState(false);
   const [requestRevision, setRequestRevision] = useState(0);
+  const [selectedProfessionalId, setSelectedProfessionalId] = useState("");
   const [logoutError, setLogoutError] = useState("");
 
   async function logout() {
@@ -177,6 +188,14 @@ export function VirtualClinicDemo({
 
   async function submitAppointmentRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const selectedProfessional = professionals.find(
+      (professional) =>
+        professional.id === selectedProfessionalId && professional.available,
+    );
+    if (!selectedProfessional) {
+      setRequestError("Seleccioná un profesional disponible para solicitar el turno.");
+      return;
+    }
     const form = event.currentTarget;
     const formData = new FormData(form);
     setRequestError("");
@@ -190,6 +209,7 @@ export function VirtualClinicDemo({
           preferredDate: formData.get("preferred-date"),
           preferredTime: formData.get("preferred-time"),
           consultationType: formData.get("consultation-type"),
+          professionalId: selectedProfessional.id,
         }),
       });
       const result: unknown = await response.json();
@@ -312,6 +332,9 @@ export function VirtualClinicDemo({
               requestError={requestError}
               requestBusy={requestBusy}
               requestRevision={requestRevision}
+              professionals={professionals}
+              selectedProfessionalId={selectedProfessionalId}
+              onSelectProfessional={setSelectedProfessionalId}
               onJoin={openWaitingRoom}
               onSchedule={submitAppointmentRequest}
             />
@@ -346,6 +369,9 @@ function PatientDashboard({
   requestError,
   requestBusy,
   requestRevision,
+  professionals,
+  selectedProfessionalId,
+  onSelectProfessional,
   onJoin,
   onSchedule,
 }: {
@@ -354,6 +380,9 @@ function PatientDashboard({
   requestError: string;
   requestBusy: boolean;
   requestRevision: number;
+  professionals: ClinicProfessional[];
+  selectedProfessionalId: string;
+  onSelectProfessional: (professionalId: string) => void;
   onJoin: () => void;
   onSchedule: (event: FormEvent<HTMLFormElement>) => void;
 }) {
@@ -413,6 +442,9 @@ function PatientDashboard({
           requestSent={requestSent}
           requestError={requestError}
           requestBusy={requestBusy}
+          professionals={professionals}
+          selectedProfessionalId={selectedProfessionalId}
+          onSelectProfessional={onSelectProfessional}
           onSubmit={onSchedule}
         />
       </div>
@@ -763,13 +795,29 @@ function ScheduleForm({
   requestSent,
   requestError,
   requestBusy,
+  professionals,
+  selectedProfessionalId,
+  onSelectProfessional,
   onSubmit,
 }: {
   requestSent: boolean;
   requestError: string;
   requestBusy: boolean;
+  professionals: ClinicProfessional[];
+  selectedProfessionalId: string;
+  onSelectProfessional: (professionalId: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const hasAvailableProfessionals = professionals.some(
+    (professional) => professional.available,
+  );
+  const canSubmit =
+    hasAvailableProfessionals &&
+    professionals.some(
+      (professional) =>
+        professional.id === selectedProfessionalId && professional.available,
+    );
+
   return (
     <section className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <h3 className="flex items-center gap-2 font-semibold text-ink">
@@ -777,8 +825,67 @@ function ScheduleForm({
         Solicitar un turno
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-        Elegí fecha y horario preferidos. La solicitud aparecerá en la agenda del médico para su aprobación.
+        Elegí un profesional y luego indicá la fecha y el horario que preferís.
+        La solicitud aparecerá en su agenda para que pueda revisarla.
       </p>
+      <fieldset className="mt-4">
+        <legend className="mb-2 text-sm font-medium text-ink">
+          Profesionales
+        </legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {professionals.map((professional) => {
+            const selected = selectedProfessionalId === professional.id;
+            return (
+              <button
+                key={professional.id}
+                type="button"
+                disabled={!professional.available}
+                aria-pressed={selected}
+                onClick={() => onSelectProfessional(professional.id)}
+                className={`overflow-hidden rounded-xl border text-left transition ${
+                  selected
+                    ? "border-brand ring-2 ring-brand/20"
+                    : "border-line"
+                } ${
+                  professional.available
+                    ? "hover:border-brand"
+                    : "cursor-not-allowed opacity-55 grayscale"
+                }`}
+              >
+                <div className="relative aspect-[4/3] bg-surface-muted">
+                  <Image
+                    src={professional.photo}
+                    alt={`Fotografía de ${professional.name}`}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 100vw, 320px"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <span className="block p-3">
+                  <span className="block font-semibold text-ink">
+                    {professional.name}
+                  </span>
+                  <span className="mt-1 block text-sm text-ink-muted">
+                    {professional.specialty}
+                  </span>
+                  <span className="mt-2 block text-xs font-semibold text-ink-muted">
+                    {professional.available
+                      ? "Disponible para solicitar turnos"
+                      : "Cuenta médica pendiente"}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {!hasAvailableProfessionals ? (
+          <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm text-ink-muted">
+            Podrás elegir un profesional y solicitar tu turno cuando su cuenta
+            médica esté vinculada al consultorio virtual.
+          </p>
+        ) : null}
+      </fieldset>
       <form className="mt-4 space-y-3" onSubmit={onSubmit}>
         <label className="block text-sm font-medium text-ink" htmlFor="demo-date">
           Fecha preferida
@@ -787,6 +894,7 @@ function ScheduleForm({
           id="demo-date"
           name="preferred-date"
           type="date"
+          disabled={!canSubmit}
           className="min-h-11 w-full rounded-xl border border-line px-3 text-sm"
           required
         />
@@ -797,6 +905,7 @@ function ScheduleForm({
           id="demo-time"
           name="preferred-time"
           type="time"
+          disabled={!canSubmit}
           className="min-h-11 w-full rounded-xl border border-line px-3 text-sm"
           required
         />
@@ -807,6 +916,7 @@ function ScheduleForm({
           id="demo-reason"
           name="consultation-type"
           defaultValue="seguimiento"
+          disabled={!canSubmit}
           className="min-h-11 w-full rounded-xl border border-line px-3 text-sm"
         >
           <option value="primera">Primera consulta</option>
@@ -815,8 +925,8 @@ function ScheduleForm({
         </select>
         <button
           type="submit"
-          disabled={requestBusy}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand px-4 py-3 text-sm font-semibold text-brand transition hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-60"
+          disabled={requestBusy || !canSubmit}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand px-4 py-3 text-sm font-semibold text-brand transition hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
         >
           <CalendarPlus className="h-4 w-4" aria-hidden="true" />
           {requestBusy ? "Enviando solicitud…" : "Enviar solicitud"}

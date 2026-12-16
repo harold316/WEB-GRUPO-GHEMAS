@@ -8,8 +8,10 @@ import { Section, SectionHeading } from "@/components/ui/Section";
 import { ClinicAuthForm } from "@/components/consultorio/ClinicAuthForm";
 import { ClinicAdminDashboard } from "@/components/consultorio/ClinicAdminDashboard";
 import { VirtualClinicDemo } from "@/components/consultorio/VirtualClinicDemo";
+import { profesionales } from "@/data/profesionales";
 import { getClinicUser } from "@/lib/firebase/session";
 import { pageMetadata } from "@/lib/seo";
+import { fullProfessionalName } from "@/lib/utils";
 
 export const metadata = pageMetadata({
   title: "Consultorio virtual",
@@ -84,7 +86,17 @@ export default async function ConsultorioVirtualPage() {
             clinicUser.role === "admin" ? (
               <ClinicAdminDashboard email={clinicUser.email} />
             ) : (
-              <VirtualClinicDemo role={clinicUser.role} email={clinicUser.email} />
+              <VirtualClinicDemo
+                role={clinicUser.role}
+                email={clinicUser.email}
+                professionals={profesionales.map((professional) => ({
+                  id: professional.id,
+                  name: fullProfessionalName(professional),
+                  specialty: professional.especialidad,
+                  photo: professional.foto,
+                  available: false,
+                }))}
+              />
             )
           ) : (
             <ClinicAuthForm
