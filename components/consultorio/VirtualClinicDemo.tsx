@@ -1320,6 +1320,12 @@ function CallRoom({
       <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(17rem,0.7fr)]">
         <section className="overflow-hidden rounded-2xl border border-line bg-slate-950">
           <JitsiCall roomName={roomName} role={role} onLeave={onFinish} />
+          <p className="border-t border-white/10 px-4 py-3 text-xs leading-relaxed text-white/75">
+            Si us?s el servidor p?blico de Jitsi, las reuniones pueden tener
+            l?mite de tiempo. Para consultas sin corte, configur?{" "}
+            <code className="text-white">NEXT_PUBLIC_JITSI_DOMAIN</code> con un
+            Jitsi propio (recomendado para el consultorio).
+          </p>
         </section>
 
         <aside className="space-y-4">
@@ -1400,6 +1406,11 @@ function JitsiCall({
       configOverwrite={{
         disableDeepLinking: true,
         prejoinConfig: { enabled: true },
+        // Avoid lobby/moderator dead-ends on self-hosted instances.
+        enableLobby: false,
+      }}
+      interfaceConfigOverwrite={{
+        MOBILE_APP_PROMO: false,
       }}
       onApiReady={(api) => {
         apiRef.current = api;
