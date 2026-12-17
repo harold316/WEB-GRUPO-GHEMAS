@@ -80,12 +80,19 @@ const navigation = {
   { id: DashboardTab; label: string; icon: LucideIcon }[]
 >;
 
+function getJitsiAppId() {
+  const appId = process.env.NEXT_PUBLIC_JITSI_APP_ID?.trim();
+  return appId || "";
+}
+
 function createRoomName() {
   if (typeof window === "undefined" || !window.crypto?.randomUUID) {
     throw new Error("Tu navegador no admite la generación segura de salas.");
   }
 
-  return `ghemas-consulta-${window.crypto.randomUUID()}`;
+  const room = `ghemas-consulta-${window.crypto.randomUUID()}`;
+  const appId = getJitsiAppId();
+  return appId ? `${appId}/${room}` : room;
 }
 
 function getApiError(body: unknown, fallback: string) {
